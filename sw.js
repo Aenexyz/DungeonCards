@@ -1,6 +1,7 @@
 // Dungeon Draw offline cache: after the first visit the game loads without a connection.
-const CACHE = 'dungeon-draw-v1';
-const CORE = ['./', './index.html'];
+const CACHE = 'dungeon-draw-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+  './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
