@@ -17,4 +17,4 @@ To host it, turn on GitHub Pages for this repository (Settings → Pages → dep
 
 ## Dungeon events
 
-Monsters, mimic chests, runed lock boxes, higher or lower, red or black, number patterns, card recall, the Master Lock, potion merchant, mythical temple, slot machine, mirror vault, Make 24, memory match, Reach 21, Russian roulette, suit survival, gold, traps and quiet rooms.
+Monster art for most enemies and bosses. Monsters, mimic chests, runed lock boxes, higher or lower, red or black, number patterns, card recall, the Master Lock, potion merchant, mythical temple, slot machine, mirror vault, Make 24, memory match, Reach 21, Russian roulette, suit survival, gold, traps and quiet rooms.
