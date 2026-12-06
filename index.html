@@ -167,6 +167,10 @@ body[data-ph=combat] main :is(h2,p,b,#eh,small){text-shadow:0 1px 3px #000,0 0 1
 .ench{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:14px;align-items:start}.ench>img{width:100%;filter:drop-shadow(0 8px 12px #000b)}
 @media(max-width:520px){.ench{grid-template-columns:1fr}.ench>img{width:min(200px,60%);margin:0 auto}}
 .hurtfx{position:fixed;inset:0;z-index:18;pointer-events:none;box-shadow:inset 0 0 90px 30px rgba(215,20,35,.75),inset 0 0 220px 60px rgba(160,0,20,.35)}
+.blk{position:absolute;left:39%;top:84%;width:15cqw;translate:-50% -50%;display:grid;place-items:center;pointer-events:none;z-index:2}
+.blk img{width:100%;display:block;filter:drop-shadow(0 1px 2px #000d)}
+.blk b{position:absolute;left:0;right:0;top:40%;translate:0 -50%;text-align:center;font:800 max(10px,7cqw) Cinzel,serif;color:#1b2232;text-shadow:0 0 3px rgba(255,255,255,.7)}
+.blk.zero{opacity:.6}
 i.speck{position:fixed;z-index:22;pointer-events:none;border-radius:1px;box-shadow:0 0 4px rgba(255,90,100,.7);image-rendering:pixelated}
 .shfx{position:fixed;z-index:19;width:auto;pointer-events:none;filter:drop-shadow(0 0 18px rgba(170,200,255,.7))}
 @keyframes spark{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -232,7 +236,8 @@ function bottle(p,stale){const b=G.brew;G.pots.push({t:b.t,p});G.bres=`${b.t} po
 function drink(i){const x=G.pots[i];if(x.t==='healing'&&G.hp>=G.max)return log('Health is already full.');G.pots.splice(i,1);if(x.t==='healing')heal(x.p*3);else if(x.t==='vitality'){G.max+=x.p;G.hp+=x.p;log(`Max HP +${x.p}.`)}else{G.bonus+=x.p*2;log(`Attack +${x.p*2} for this run.`)}stats();if(G.phase==='combat')rc()}
 const log=m=>{const p=document.createElement('p');p.textContent=m;$('#log').prepend(p)};
 function stats(){{const pc=Math.max(0,Math.min(1,G.hp/G.max)),bn=G.pots.length+Object.values(G.notes).reduce((a,b)=>a+b,0)+(G.sc?1:0);
-$('#stats').innerHTML=`<div class="hpf"><img class="hpimg" src="${IMGS.hudf}" alt=""><div class="hpslot"><div class="hpfill" style="width:${pc*100}%"></div></div><div class="hptxt">${G.hp}/${G.max}</div><div class="atk"><b>${wp()}</b><small>ATK</small></div><div class="res"><span><img src="${IMGS.soul}" alt="Soul stones">${M.souls}</span><span><img src="${IMGS.coin1}" alt="Gold">${G.gold}</span></div></div>`;
+$('#stats').innerHTML=`<div class="hpf"><img class="hpimg" src="${IMGS.hudf}" alt=""><div class="hpslot"><div class="hpfill" style="width:${pc*100}%"></div></div><div class="hptxt">${G.hp}/${G.max}</div><div class="atk"><b>${wp()}</b><small>ATK</small></div><div class="blk${G.blk?'':' zero'}" role="img" aria-label="Block ${G.blk}" title="Block"><img src="${SHIELD}" alt=""><b>${G.blk}</b></div><div class="res"><span><img src="${IMGS.soul}" alt="Soul stones">${M.souls}</span><span><img src="${IMGS.coin1}" alt="Gold">${G.gold}</span></div></div>`;
+{const bk=document.querySelector('.blk');if(bk&&G.blk>(window._pb||0)&&bk.animate)bk.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:360,easing:'ease-out'});window._pb=G.blk}
 $('#ftag').textContent=`Floor ${G.floor}: ${FL[G.floor-1][0]}`;saveRun();
 $('#bagbtn').innerHTML=`<img src="${IMGS.bag}" alt="Bag">${bn?`<span class="bagn">${bn}</span>`:''}`;
 if(!window._ro){window._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hudh',document.querySelector('.hud').offsetHeight+'px'));window._ro.observe(document.querySelector('.hud'))}}side()}
