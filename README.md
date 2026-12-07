@@ -23,6 +23,10 @@ A chest in the starting room holds one random trinket per run: Brass Watch, Owl 
 
 The Soul Altar sells illustrated card backs for 10 soul stones each.
 
+## Merchant
+
+After each floor boss, a wandering merchant sells soul roulette pulls, a demon drug and healing potions before you descend.
+
 ## Dungeon events
 
-Monster art for most enemies and bosses. Monsters, hooded enchanter, mimic chests, runed lock boxes, higher or lower, red or black, number patterns, card recall, the Master Lock, potion merchant, mythical temple, slot machine, mirror vault, Make 24, memory match, Reach 21, Russian roulette, suit survival, gold, traps and quiet rooms.
+Monster art for most enemies and bosses. Monsters, hooded enchanter, mimic chests, runed lock boxes, higher or lower, red or black, number patterns, card recall, the Master Lock, potion merchant, mythical temple, slot machine, mirror vault, Make 24, follow the card, memory match, Reach 21, Russian roulette, suit survival, gold, traps and quiet rooms.
