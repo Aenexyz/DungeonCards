@@ -25,7 +25,11 @@ The Soul Altar sells illustrated card backs for 10 soul stones each.
 
 ## Merchant
 
-After each floor boss, a wandering merchant sells soul roulette pulls, a demon drug and healing potions before you descend.
+After each floor boss, a wandering merchant sells soul roulette pulls, a demon drug and healing potions. From there you can descend, or pay 50 gold to return to town with your gold, shop, and continue on the next floor. Gold you carry is lost if you die.
+
+## Poker
+
+The Gambler's Temple has a Gamble button: play fixed-limit Texas hold'em against two AI regulars, using your gold as your stack.
 
 ## Dungeon events
 
