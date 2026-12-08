@@ -176,7 +176,7 @@ body[data-ph=combat] main :is(h2,p,b,#eh,small){text-shadow:0 1px 3px #000,0 0 1
 .dst{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;line-height:1.15;text-align:center}.dst>img{width:56px;height:79px;object-fit:cover;border-radius:5px;box-shadow:0 2px 5px #0008}
 .dst span{font-size:13px}.dst small{font-size:12px;color:var(--mute)}.dst.on{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass) inset}.dst.on small{color:var(--brass)}
 .dsf-midnight{filter:hue-rotate(185deg)}.dsf-ember{filter:hue-rotate(-18deg) saturate(1.5) brightness(1.1)}.dsf-jade{filter:hue-rotate(115deg)}
-.chit{position:absolute;padding:0;border:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,250,235,.22),rgba(255,250,235,0) 68%);cursor:pointer;box-shadow:none;outline:none;animation:fade 3s ease-in-out infinite}.chit.done{animation:none;background:none}
+.chit{position:absolute;padding:0;border:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,250,235,.26),rgba(255,250,235,0) 68%);cursor:pointer;box-shadow:none;outline:none;animation:slowglow 5s ease-in-out infinite}.chit.done{animation:none;background:none}
 .chwrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(92vw,560px)}.chbox{position:relative;width:100%;aspect-ratio:1.24}
 .chimg{width:100%;display:block;filter:drop-shadow(0 12px 20px #000c)}
 .trkglow{position:absolute;left:50.2%;top:60%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,150,.55),rgba(255,200,90,0) 65%);animation:fade 2.6s ease-in-out infinite}
@@ -250,9 +250,11 @@ body.shopping main{visibility:hidden}
 .door{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:12px 12px 6px 6px;background:linear-gradient(#4a3020,#2b1a10);border:2px solid #8a6a3a;color:#f3e2bd;text-align:center}
 .door .dic{font-size:44px}.door small{color:#d8c6a0;font-size:13px;line-height:1.3}
 .dropimg{display:block;width:120px;margin:10px auto 0;filter:drop-shadow(0 6px 8px #0008)}
-.bankbtn{position:absolute;padding:0;border:0;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%);border-radius:50%;cursor:pointer;aspect-ratio:1.4;display:grid;place-items:center;outline-offset:2px}
+.bankbtn::before{content:'';position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.26),rgba(255,255,255,0) 62%);animation:slowglow 5s ease-in-out 2.5s infinite;pointer-events:none}.bankbtn img{position:relative}
+.bankbtn{position:absolute;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;aspect-ratio:1.4;display:grid;place-items:center;outline-offset:2px}
 .bankbtn img{width:78%;filter:drop-shadow(0 6px 6px #0009) brightness(.82) saturate(.9)}
-.bank{text-align:center}.bankimg{width:110px;display:block;margin:0 auto}.bank .row button{min-width:70px}
+.bank{text-align:center}@keyframes slowglow{0%,100%{opacity:.35}50%{opacity:1}}.bankbtn img{animation:none}
+.bsl{margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.06);text-align:left}.bsl input[type=range]{width:100%;height:32px;accent-color:#8a6a1a}.bsl output{font-weight:700}.bankimg{width:110px;display:block;margin:0 auto}.bank .row button{min-width:70px}
 i.speck{position:fixed;z-index:22;pointer-events:none;border-radius:1px;box-shadow:0 0 4px rgba(255,90,100,.7);image-rendering:pixelated}
 .shfx{position:fixed;z-index:19;width:auto;pointer-events:none;filter:drop-shadow(0 0 18px rgba(170,200,255,.7))}
 @keyframes spark{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -453,13 +455,13 @@ function fin2(m){$('#stage').insertAdjacentHTML('beforeend',`<p><b>${m}</b></p><
 // wandering merchant: appears after each boss, before you descend
 const RLT=[[0,45,'Nothing'],[1,38,'1'],[2,13,'2'],[5,4,'5']];
 function openBank(){let o=$('#bankov');if(!o){o=document.createElement('div');o.id='bankov';o.className='ov';document.body.appendChild(o)}bDraw()}
-function bDraw(msg=''){const o=$('#bankov'),g=G.gold,fr=[[.25,'¼'],[.5,'½'],[.75,'¾'],[1,'All']];
-o.innerHTML=`<div class="modal bank"><img class="bankimg" src="${BANKIMG}" alt=""><h2 style="margin:4px 0">Gold storage</h2><p>Stored: <b>${M.bank} gold</b> · Carrying: <b>${g} gold</b></p><p class="mute" style="font-size:14px">Stored gold is safe in your house, even if you fall in the dungeon.</p>
-<h3>Store</h3><div class="row c">${fr.map(([f,l])=>`<button data-dep="${f}" ${Math.floor(g*f)<1?'disabled':''}>${l} · ${Math.floor(g*f)}g</button>`).join('')}</div>
-<h3>Take out</h3><div class="row c">${fr.map(([f,l])=>`<button data-wd="${f}" ${Math.floor(M.bank*f)<1?'disabled':''}>${l} · ${Math.floor(M.bank*f)}g</button>`).join('')}</div>
-<p class="shopmsg">${msg}</p><div class="row c"><button id="bankx" class="pri">Close</button></div></div>`;
-o.querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{const n=Math.floor(G.gold*+b.dataset.dep);if(n<1)return;G.gold-=n;M.bank+=n;save();stats();saveRun();log(`Stored ${n} gold in the box.`);bDraw(`Stored ${n} gold.`)});
-o.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const n=Math.floor(M.bank*+b.dataset.wd);if(n<1)return;M.bank-=n;G.gold+=n;save();stats();saveRun();log(`Took ${n} gold from the box.`);bDraw(`Took out ${n} gold.`)});
+function bDraw(msg=''){const o=$('#bankov'),g=G.gold,b=M.bank;
+const sl=(id,max,lbl)=>`<div class="bsl"><div class="row" style="justify-content:space-between;margin:0"><b>${lbl}</b><output id="${id}v">${max?Math.ceil(max/2):0} gold</output></div><input type="range" id="${id}" min="0" max="${max}" step="1" value="${max?Math.ceil(max/2):0}" ${max?'':'disabled'} aria-label="${lbl} amount"><div class="row c" style="margin:4px 0 0"><button id="${id}b" class="pri" ${max?'':'disabled'}>${lbl}</button></div></div>`;
+o.innerHTML=`<div class="modal bank"><img class="bankimg" src="${BANKIMG}" alt=""><h2 style="margin:4px 0">Gold storage</h2><p>Stored: <b>${b} gold</b> · Carrying: <b>${g} gold</b></p><p class="mute" style="font-size:14px">Stored gold is safe in your house, even if you fall in the dungeon.</p>
+${sl('dep',g,'Store')}${sl('wd',b,'Take out')}<p class="shopmsg">${msg}</p><div class="row c"><button id="bankx">Close</button></div></div>`;
+['dep','wd'].forEach(k=>{const r=o.querySelector('#'+k),v=o.querySelector('#'+k+'v');r.oninput=()=>{v.textContent=r.value+' gold'}});
+o.querySelector('#depb').onclick=()=>{const n=Math.min(G.gold,+o.querySelector('#dep').value);if(n<1)return;G.gold-=n;M.bank+=n;save();stats();saveRun();log(`Stored ${n} gold in the box.`);bDraw(`Stored ${n} gold.`)};
+o.querySelector('#wdb').onclick=()=>{const n=Math.min(M.bank,+o.querySelector('#wd').value);if(n<1)return;M.bank-=n;G.gold+=n;save();stats();saveRun();log(`Took ${n} gold from the box.`);bDraw(`Took out ${n} gold.`)};
 o.querySelector('#bankx').onclick=()=>o.remove()}
 function openCurio(){if(!G.curio){const pool=[...Object.keys(ART),...Object.keys(TRK)].filter(id=>!owns(id)&&!M.disp.includes(id));G.curio={id:pool.length?pk(pool):null}}
 let o=$('#curio');if(!o){o=document.createElement('div');o.id='curio';o.className='ov';document.body.appendChild(o)}cDraw()}
