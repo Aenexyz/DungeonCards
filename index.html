@@ -243,7 +243,7 @@ body.shopping main{visibility:hidden}
 .slot i{position:absolute;right:2px;bottom:1px;font:700 11px/1 Cinzel,serif;font-style:normal;padding:2px 4px;border-radius:6px;background:rgba(20,12,6,.85);color:#f3e2bd}
 .bgdet{min-height:64px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.2)}.bgdet p{margin:4px 0 8px;font-size:15px}
 .curio{text-align:left;max-height:86vh;overflow:auto}.citem{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.citem img{width:52px;height:52px;object-fit:contain}.citem small{display:block;font-size:13px;color:var(--mute)}.citem button{white-space:nowrap}
+.ssrow{grid-template-columns:52px minmax(0,1fr)}.ssrow .ssbtn{grid-column:1/-1;justify-content:flex-end}.citem img{width:52px;height:52px;object-fit:contain}.citem small{display:block;font-size:13px;color:var(--mute)}.citem button{white-space:nowrap}
 .dktools{position:absolute;left:50%;bottom:calc(100% + 8px);translate:-50% 0;display:flex;gap:4px}
 .dkt{width:36px;height:36px;padding:2px;border-radius:50%;background:rgba(20,12,6,.8);border:1px solid #d9aa55;display:grid;place-items:center}.dkt img{width:100%;height:100%;object-fit:contain}.dkt.used{opacity:.35}
 .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
@@ -463,16 +463,19 @@ ${sl('dep',g,'Store')}${sl('wd',b,'Take out')}<p class="shopmsg">${msg}</p><div 
 o.querySelector('#depb').onclick=()=>{const n=Math.min(G.gold,+o.querySelector('#dep').value);if(n<1)return;G.gold-=n;M.bank+=n;save();stats();saveRun();log(`Stored ${n} gold in the box.`);bDraw(`Stored ${n} gold.`)};
 o.querySelector('#wdb').onclick=()=>{const n=Math.min(M.bank,+o.querySelector('#wd').value);if(n<1)return;M.bank-=n;G.gold+=n;save();stats();saveRun();log(`Took ${n} gold from the box.`);bDraw(`Took out ${n} gold.`)};
 o.querySelector('#bankx').onclick=()=>o.remove()}
-function openCurio(){if(!G.curio){const pool=[...Object.keys(ART),...Object.keys(TRK)].filter(id=>!owns(id)&&!M.disp.includes(id));G.curio={id:pool.length?pk(pool):null}}
+function openCurio(){if(!G.curio){const pool=[...Object.keys(ART),...Object.keys(TRK)].filter(id=>!owns(id)&&!M.disp.includes(id));G.curio={id:pool.length?pk(pool):null,ss:2+R(8)}}if(G.curio.ss==null)G.curio.ss=2+R(8);
 let o=$('#curio');if(!o){o=document.createElement('div');o.id='curio';o.className='ov';document.body.appendChild(o)}cDraw()}
 function cDraw(msg=''){const o=$('#curio'),c=G.curio,tile=(id,price,act,label,dis)=>{const I=ITEM(id);return `<div class="citem"><img src="${I.img}" alt=""><div><b>${I.n}</b><small>${I.kind==='art'?'Artifact':'Trinket'} · ${I.d}</small></div><button data-${act}="${id}" ${dis?'disabled':''}>${label}</button></div>`};
 const mine=[...(G.trk?[G.trk]:[]),...(G.trks||[]),...M.arts.map(a=>a.id)];
 o.innerHTML=`<div class="modal curio"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Curio Shop</h2><button id="cx">Close</button></div><p class="mute" style="margin:4px 0 8px">Gold: <b>${G.gold}</b> · New stock arrives each time you return from the dungeon.</p>
 <h3>For sale</h3>${c.id&&!c.sold?tile(c.id,300,'cb','Buy · 300g',G.gold<300||owns(c.id)):'<p class="mute">Sold out until you return from the dungeon.</p>'}
+<h3>Soul stones</h3><div class="citem ssrow"><img src="${IMGS.soul}" alt=""><div><b>Soul stone</b><small>${c.ss} in stock this expedition · you have ${M.souls}</small></div><div class="row ssbtn" style="margin:0;gap:6px"><button id="ssb" ${c.ss<1||G.gold<100?'disabled':''}>Buy · 100g</button><button id="sss" ${M.souls<1?'disabled':''}>Sell · 50g</button></div></div>
 <h3>On display</h3>${M.disp.length?M.disp.map(id=>tile(id,300,'cd','Buy · 300g',G.gold<300||owns(id))).join(''):'<p class="mute">Nothing yet. Items you sell are put on display.</p>'}
 <h3>Sell</h3>${mine.length?mine.map(id=>{const v=id==='skull'?(artOf('skull').v||0):100;return tile(id,v,'cs','Sell · '+v+'g',false)}).join(''):'<p class="mute">You have no trinkets or artifacts to sell.</p>'}
 <p class="shopmsg">${msg}</p></div>`;
 o.querySelector('#cx').onclick=()=>{o.remove();prep()};
+o.querySelector('#ssb').onclick=()=>{if(c.ss<1||G.gold<100)return;G.gold-=100;c.ss--;soul(1);saveRun();cDraw(`Bought a soul stone. ${c.ss} left in stock.`)};
+o.querySelector('#sss').onclick=()=>{if(M.souls<1)return;M.souls--;G.gold+=50;save();stats();saveRun();log('Sold a soul stone for 50 gold.');cDraw('Sold a soul stone for 50 gold.')};
 o.querySelectorAll('[data-cb]').forEach(bt=>bt.onclick=()=>{const id=bt.dataset.cb;if(G.gold<300||owns(id))return;G.gold-=300;giveItem(id);G.curio.sold=1;log(`Bought the ${ITEM(id).n}.`);cDraw(`The ${ITEM(id).n} is in your bag.`)});
 o.querySelectorAll('[data-cd]').forEach(bt=>bt.onclick=()=>{const id=bt.dataset.cd;if(G.gold<300||owns(id))return;G.gold-=300;M.disp=M.disp.filter(x=>x!==id);giveItem(id);save();log(`Bought the ${ITEM(id).n}.`);cDraw(`The ${ITEM(id).n} is in your bag.`)});
 o.querySelectorAll('[data-cs]').forEach(bt=>bt.onclick=()=>{const id=bt.dataset.cs,v=id==='skull'?(artOf('skull').v||0):100;
