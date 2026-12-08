@@ -19,6 +19,12 @@ To host it, turn on GitHub Pages for this repository (Settings → Pages → dep
 
 A chest in the starting room holds one random trinket per run: Brass Watch, Owl Trinket, Silver Ring, Copper Locket or Smooth Gem.
 
+## Artifacts and the Curio Shop
+
+Bosses drop artifacts: Rusty Hammer, Brass Compass, Bone Dice, Locked Tome, Verdigris Chalice, Skull Coin, Runed Tablet, Old Lamp, Wooden Box and Fang Pendant. Artifacts stay in your bag between runs but are lost if you die. The Curio Shop in town sells one random trinket or artifact (restocked each time you return from the dungeon) and buys yours for 100 gold, putting them on display for 300.
+
+Dying loses the gold you carry and the soul stones earned on that run, unless the Wooden Box saves them.
+
 ## Card backs
 
 The Soul Altar sells illustrated card backs for 10 soul stones each.
