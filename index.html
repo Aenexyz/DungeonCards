@@ -668,5 +668,9 @@ if(saved&&!saved.dead){Object.assign(G,saved,{busy:false,spinning:false,wopen:fa
 else{modal('Dungeon Draw','Prepare your equipment, test your luck and build poker hands to survive the descent. Progress saves on this device automatically.','Begin adventure',()=>log('Welcome to Dungeon Draw.'));prep();show('prep')}
 $('#ngbtn').onclick=newGame;$('#ngx').onclick=()=>{$('#ng').hidden=true};$('#ngok').onclick=()=>{G.won=true;clearRun();try{localStorage.removeItem('dd-meta')}catch(e){}location.reload()};
 $('#bagset').onclick=()=>{const p=$('#setp'),o=p.hidden;p.hidden=!o;$('#bagset').setAttribute('aria-expanded',o)};
+// iOS Safari can ignore touch-action and still zoom on a quick second tap: turn that tap into a plain click instead
+{let lt=0;const ok='button,a,[role=button],[data-i],[data-k],[data-x],[data-c],[data-o],[data-su],[data-es],[data-ds],[data-up],.card,.thit,.chit';
+document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-lt<350&&e.changedTouches.length===1&&!t.closest('input,select,textarea,label')){e.preventDefault();const c=t.closest(ok);if(c&&!c.disabled)c.click()}lt=n},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false})}
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script></body></html>
