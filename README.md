@@ -29,7 +29,7 @@ After each floor boss, a wandering merchant sells soul roulette pulls, a demon d
 
 ## Poker
 
-The Gambler's Temple has a Gamble button: play fixed-limit Texas hold'em against two AI regulars, using your gold as your stack.
+The Wheel of Fortune has a Gamble button: play fixed-limit Texas hold'em against two AI regulars, using your gold as your stack.
 
 ## Dungeon events
 
