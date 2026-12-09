@@ -277,6 +277,13 @@ body.shopping main{visibility:hidden}
 .gobtn.up{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .slotm{text-align:center}.slotm .reels{gap:10px;margin:8px 0}.slotm .reel .card{width:70px;height:100px}
 .sllist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 8px}.sllist span{padding:3px 0;border-radius:5px;background:rgba(0,0,0,.08);font:700 13px Cinzel,serif}.sllist span.w{background:#2e8a57;color:#fff}
+.cbar{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:640px;margin:0 auto}
+.cbar.c4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){.cbar.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cbar button{width:100%;min-height:48px;padding:10px 6px;font-size:16px;white-space:nowrap;box-shadow:0 2px 14px #000a}
+.rlgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}.rlgrid.col{grid-template-columns:1fr 1fr}
+.rlgrid button{min-height:44px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1.05}.rlgrid button small{font-size:10px;opacity:.7;font-weight:400}
+.rlgrid button.on{box-shadow:0 0 0 3px var(--brass) inset;background:#f6e2b0}.rlred{color:#c0303b}.rlblk{color:#1b1b1b}
+.rlbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rlbar button{min-height:46px}
 i.speck{position:fixed;z-index:22;pointer-events:none;border-radius:1px;box-shadow:0 0 4px rgba(255,90,100,.7);image-rendering:pixelated}
 .shfx{position:fixed;z-index:19;width:auto;pointer-events:none;filter:drop-shadow(0 0 18px rgba(170,200,255,.7))}
 @keyframes spark{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -419,7 +426,7 @@ const COINW=[46, 75, 77, 84, 87],coins=g=>{const q=n=>`<img class="coin" src="${
 function scene(){const k=G.kc,done=G.kit>2,v=G.view,sc=(n,x)=>`<div class="sc" style="--ar:${AR[n]};background-image:url(${IMGS[n]})">${x||''}</div>`;
 if(v==='table'){const ent=G.tenter;G.tenter=false;return `<div class="scene">${sc('room')}<div class="tov${ent?' enter':''}"><div class="tbox${ent?' enter':''}${G.kit<3?' live':''}" role="button" aria-label="Roll the next item"><div class="tsh"><div class="ttop" style="background-image:url(${IMGS.table})"></div></div><div id="titems">${titems()}</div></div></div><button id="dk" class="pri gobtn mid">${DKL[G.kit]}</button></div>`}
 if(v==='gate')return `<div class="scene" id="gate">${sc('gate')}<div class="hint big">Tap anywhere to enter the dungeon</div><button id="gback" class="gobtn left">⬅ Town</button></div>`;
-if(v==='town'&&G.place)return `<div class="scene" id="loc">${sc('l_'+G.place)}${G.place==='wheel'&&G.wopen?'':`<div class="hint big">${LH[G.place]}</div>`}${G.place==='wheel'&&G.wopen?WMODAL():''}${G.place==='temple'?'<button id="offb" class="gobtn pri">🪙 Place offering</button>':''}${G.place==='wheel'&&!G.wopen?'<button id="slotb" class="gobtn pri up">🎰 Slots</button><button id="gmb" class="gobtn pri">🃏 Gamble</button>':''}<button id="backtown" class="gobtn left">⬅ Town</button></div>`;
+if(v==='town'&&G.place)return `<div class="scene" id="loc">${sc('l_'+G.place)}${G.place==='wheel'&&G.wopen?'':`<div class="hint big">${LH[G.place]}</div>`}${G.place==='wheel'&&G.wopen?WMODAL():''}${G.place==='wheel'&&G.wopen?'':`<div class="cbar${G.place==='wheel'?' c4':''}"><button id="backtown">⬅ Town</button>${G.place==='temple'?'<button id="offb" class="pri">🪙 Offering</button>':''}${G.place==='wheel'?'<button id="rlt" class="pri">🎡 Roulette</button><button id="slotb" class="pri">🎰 Slots</button><button id="gmb" class="pri">🃏 Poker</button>':''}</div>`}</div>`;
 if(v==='town')return `<div class="scene">${sc('town',[['house','House',2.5,25.5,13.5,13],['blacksmith','Blacksmith',22,17.5,17.5,10.5],['wheel','Wheel of Fortune',55.6,24.6,24,11.1],['altar','Soul Altar',10.4,44.1,27.6,13.2],['temple','Gambler’s Temple',47.4,46.9,28.7,12.7],['alchemist','Alchemist',69.7,61.6,24,12.6],['shop','Curio Shop',1,70,25,16]].map(([id,n,l,tp,w,h])=>`<button class="spot" data-go="${id}" aria-label="${n}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%"><span>${n}</span></button>`).join(''))}<div class="hint">Tap a place to visit</div><button id="gotodg" class="pri gobtn mid">Enter the dungeon</button></div>`;
 if(v==='chest'){const t=G.trk||G.trkRoll,T=TRK[t]||{n:'',d:''},got=!!(G.trk||G.trkSold);return `<div class="scene">${sc('room')}<div class="tov enter"><div class="chwrap"><div class="chbox"><img class="chimg" src="${CHEST}" alt="An open chest">${got?'':`<div class="trkglow"></div><img class="trkimg" src="${T.img}" alt="${T.n}">`}</div><div class="trkinfo">${got?(G.trk?`<p>The chest is empty. You carry the <b>${T.n}</b>.</p>`:'<p>The chest is empty.</p>'):`<h3>${T.n}</h3><p>${T.d}</p>`}</div></div></div>${got?'':'<button id="trktake" class="pri gobtn mid">Take it</button>'}<button id="trkback" class="gobtn left">⬅ Back</button></div>`}
 return `<div class="scene">${sc('room',`<button id="prepbtn" class="thit" aria-label="Open the table to prepare" style="left:56.6%;top:51.4%;width:33.8%;height:5.2%"></button><button id="chestbtn" class="chit${G.trk||G.trkSold?' done':''}" aria-label="Open the chest" style="left:44.5%;top:59.5%;width:20%;height:11.5%"></button><button id="bankbtn" class="bankbtn" aria-label="Gold storage box" style="left:20%;top:72.5%;width:24%"><img src="${BANKIMG}" alt=""></button>`)}<div class="hint">${G.trk||G.trkSold?'':'Open the chest · '}${done?'Equipment ready':'Tap the table to prepare'}</div><button id="enter" class="pri gobtn" ${done?'':'disabled'}>Go outside ➜</button></div>`}
@@ -450,7 +457,7 @@ document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{if(G.gold<5)ret
 if($('#bs'))$('#bs').onclick=()=>{G.brew.s=$('#bds').value;G.brew.dk=deck();prep()};
 if($('#bd'))$('#bd').onclick=()=>{const b=G.brew,c=b.dk.pop();b.c.push(c);if(c.s===b.s)bottle(1,true);else{b.p++;prep()}};
 if($('#bk'))$('#bk').onclick=()=>bottle(Math.max(1,G.brew.p),false);
-if($('#gmb'))$('#gmb').onclick=pokerIntro;if($('#slotb'))$('#slotb').onclick=openSlots;if($('#offb'))$('#offb').onclick=openOffer;
+if($('#gmb'))$('#gmb').onclick=pokerIntro;if($('#slotb'))$('#slotb').onclick=openSlots;if($('#offb'))$('#offb').onclick=openOffer;if($('#rlt'))$('#rlt').onclick=openRoulette;
 $('#gb').onclick=()=>{const s=$('#ds').value,r=deck().slice(0,3),m=r.filter(c=>c.s===s).length;G.bl[s]=(G.bl[s]||0)+m;G.gam=true;if(s==='♥'&&m){G.max+=3*m;G.hp+=3*m}G.gr='Revealed '+r.map(c=>c.r+c.s).join(' ')+' — '+(m?m+' blessing stack(s).':'no blessing.');log(G.gr);stats();prep()};
 const fin=()=>{G.base=G.sm.v;G.smd=true;log('Weapon damage is now '+G.base+'.');stats();prep()};
 $('#sd').onclick=()=>{const c=deck()[0];c.v=V(c.r);G.sm=c;prep()};$('#sa').onclick=fin;
@@ -487,6 +494,22 @@ ${sl('dep',g,'Store')}${sl('wd',b,'Take out')}<p class="shopmsg">${msg}</p><div 
 o.querySelector('#depb').onclick=()=>{const n=Math.min(G.gold,+o.querySelector('#dep').value);if(n<1)return;G.gold-=n;M.bank+=n;save();stats();saveRun();log(`Stored ${n} gold in the box.`);bDraw(`Stored ${n} gold.`)};
 o.querySelector('#wdb').onclick=()=>{const n=Math.min(M.bank,+o.querySelector('#wd').value);if(n<1)return;M.bank-=n;G.gold+=n;save();stats();saveRun();log(`Took ${n} gold from the box.`);bDraw(`Took out ${n} gold.`)};
 o.querySelector('#bankx').onclick=()=>o.remove()}
+function openRoulette(){let o=$('#rltov');if(!o){o=document.createElement('div');o.id='rltov';o.className='ov';document.body.appendChild(o)}let pick=null,busy=false,last=null;
+const RN=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const draw=(msg='')=>{const g=G.gold,amt=Math.min(g,Math.max(1,+(o.querySelector('#rla')||{}).value||Math.min(g,10)));
+o.innerHTML=`<div class="modal slotm"><h2 style="margin:0 0 4px">🎡 Card roulette</h2><p class="mute" style="margin:0 0 8px">One card is drawn. Bet on its colour (pays 2×) or its number, A=1 to K=13 (pays 3×).</p>
+<div class="row c">${last?card(last,'','id="rlc"'):card(null,'','id="rlc"')}</div><p class="shopmsg" style="min-height:1.4em">${msg}</p>
+<div class="rlgrid col"><button data-pk="red" class="rlred${pick==='red'?' on':''}">Red</button><button data-pk="black" class="rlblk${pick==='black'?' on':''}">Black</button></div>
+<div class="rlgrid">${RN.map((r,i)=>`<button data-pk="${r}" class="${pick===r?'on':''}">${r}<small>${i+1}</small></button>`).join('')}</div>
+${g?`<div class="bsl"><div class="row" style="justify-content:space-between;margin:0"><b>Bet</b><output id="rlv">${amt} gold</output></div><input type="range" id="rla" min="1" max="${g}" value="${amt}" aria-label="Bet amount"></div>`:'<p>You have no gold to bet.</p>'}
+<p>Gold: <b>${g}</b></p><div class="rlbar"><button id="rlgo" class="pri" ${!pick||!g?'disabled':''}>${pick?'Spin':'Pick a bet'}</button><button id="rlx">Leave</button></div></div>`;
+o.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{if(busy)return;pick=b.dataset.pk;draw(msg)});
+if(o.querySelector('#rla'))o.querySelector('#rla').oninput=e=>{o.querySelector('#rlv').textContent=e.target.value+' gold'};
+o.querySelector('#rlx').onclick=()=>{if(!busy){o.remove();prep()}};
+o.querySelector('#rlgo').onclick=()=>{if(busy||!pick)return;const bet=Math.min(G.gold,+o.querySelector('#rla').value);if(bet<1)return;busy=true;G.gold-=bet;stats();o.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+const c={r:pk(RK),s:pk(SU)},im=o.querySelector('#rlc img'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;const tk=setInterval(()=>{if(im)im.src=CARDS[pk(RK)+pk(SU)]},70);
+setTimeout(()=>{clearInterval(tk);last=c;const col=red(c)?'red':'black',win=pick===col?bet*2:pick===c.r?bet*3:0;G.gold+=win;stats();saveRun();busy=false;
+log(`Roulette: ${c.r}${c.s}, ${win?'won '+win:'lost '+bet} gold.`);draw(`${c.r}${c.s} (${col})${win?` — you win ${win} gold!`:` — you lose ${bet} gold.`}`);setTimeout(bustOffer,300)},rm?150:1300)};};draw()}
 function openOffer(){let o=$('#offov');if(!o){o=document.createElement('div');o.id='offov';o.className='ov';document.body.appendChild(o)}const g=G.gold,v0=Math.min(g,Math.max(1,Math.round(g*.1)));
 o.innerHTML=`<div class="modal bank"><h2 style="margin:0 0 4px">🪙 Place an offering</h2><p class="mute">Leave gold on the altar for the gamblers' spirit. The generous are remembered kindly at the tables.</p>
 ${g?`<div class="bsl"><div class="row" style="justify-content:space-between;margin:0"><b>Offering</b><output id="ofv">${v0} gold</output></div><input type="range" id="ofr" min="1" max="${g}" value="${v0}" aria-label="Offering amount"></div>`:'<p>You have no gold to offer.</p>'}
