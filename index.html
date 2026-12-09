@@ -723,12 +723,12 @@ $('#rq').onclick=()=>{done=true;fin2(n?`You walk away with ${n} soul stone${n>1?
 suit(){const dk=deck(),hist=[];let right=0;const gold=()=>3+G.floor+gb(),dmg=2+Math.floor(G.floor/2);
 const draw=()=>{const t=hist.length;st('Suit survival',`<p>Five rounds. Guess the suit of the next card. A right guess pays ${gold()} gold; a wrong one costs ${dmg} HP.${t<5?` Round <b>${t+1}</b> of 5.`:''}</p><div class="row c">${hist.map(h=>card(h.c,h.ok?'ok':'no')).join('')}${t<5?card(null):''}</div>${t<5?`<div class="row c">${SU.map(s=>`<button data-su="${s}" class="sub${s==='♥'||s==='♦'?' red':''}">${s}</button>`).join('')}</div>`:''}`);
 document.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>{const c=dk.pop(),ok=c.s===b.dataset.su;hist.push({c,ok});if(ok){right++;gain(gold())}else hurt(dmg);if(G.dead)return;draw();if(hist.length>=5){heal(G.max);fin2(`You guessed ${right} of 5 and survived. You are healed to full.`)}})};draw()},
-master(){const MX=G.floor>8?4:G.floor>4?5:6,pool=['7','8','9','10','J','Q','K','A'],sec=sh(pool).slice(0,5);let g=[null,null,null,null,null],lock=[0,0,0,0,0],h=[],busy=false,over=false;
+master(){let left=90;pool=['7','8','9','10','J','Q','K','A'],sec=sh(pool).slice(0,5);let g=[null,null,null,null,null],lock=[0,0,0,0,0],h=[],busy=false,over=false;
 const cd=(r,cls='',at='')=>card({r,s:'♠'},cls,at);
-const draw=()=>{st('The Master Lock',`<p>Drag cards into the five slots to guess the code. Each rank is used once. A green glow means right card, right place; yellow means right card, wrong place. Fewer tries earn better rewards. Over ${MX} tries and the lock shocks you.</p>
+const draw=()=>{st('The Master Lock',`<p>Drag cards into the five slots to guess the code. Each rank is used once. A green glow means right card, right place; yellow means right card, wrong place. Fewer tries earn better rewards. Each wrong try costs 5 seconds and 2 HP.</p><p class="ltimer">Time left: <b id="mlt">${mmss(left)}</b></p>
 <div class="mlslots">${g.map((r,i)=>`<div class="mlslot${lock[i]?' g':''}" data-slot="${i}">${r?cd(r,'',`data-from="${i}"`):''}</div>`).join('')}</div>
 <div class="mlpool">${pool.map(r=>g.includes(r)?`<div class="mlgap"></div>`:cd(r,'',`data-r="${r}"`)).join('')}</div>
-<div class="row c"><button id="ml" class="pri" ${g.includes(null)?'disabled':''}>Try (${h.length+1}/${MX})</button><button id="mlg" class="bad">Give up</button></div>
+<div class="row c"><button id="ml" class="pri" ${g.includes(null)?'disabled':''}>Try</button><button id="mlg" class="bad">Give up</button></div>
 ${h.length?`<div class="mlhist">${h.map((x,k)=>`<div><small>${k+1}.</small>${x.g.map((r,i)=>`<span class="mh ${x.c[i]}">${r}</span>`).join('')}</div>`).join('')}</div>`:''}`);bind()};
 const place=(r,to,from)=>{if(over||busy||lock[to])return;if(from!=null){if(lock[from])return;const t=g[to];g[to]=r;g[from]=t}else{if(g[to]&&!lock[to]){}g[to]=r}draw()};
 const firstFree=()=>g.findIndex((x,i)=>!x&&!lock[i]);
@@ -742,13 +742,15 @@ const r=el.dataset.r||g[+el.dataset.from],from=el.dataset.from!=null?+el.dataset
 if(!moved){if(from!=null){g[from]=null;draw()}else{const f=firstFree();if(f>=0)place(r,f,null)}return}
 const t=document.elementFromPoint(ev.clientX,ev.clientY),sl=t&&t.closest('.mlslot');if(sl)place(r,+sl.dataset.slot,from);else if(from!=null&&t&&t.closest('.mlpool')){g[from]=null;draw()}else draw()};
 el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})});
-$('#mlg').onclick=()=>{if(over)return;over=true;fin2('You step away from the lock. The code was '+sec.join(' ')+'.')};
+$('#mlg').onclick=()=>{if(over)return;over=true;clearInterval(ti);fin2('You step away from the lock. The code was '+sec.join(' ')+'.')};
 $('#ml').onclick=()=>{if(over||busy||g.includes(null))return;const c=g.map((r,i)=>r===sec[i]?'g':sec.includes(r)?'y':'n');h.push({g:[...g],c});busy=true;
 st0.querySelectorAll('.mlslot').forEach((s,i)=>s.classList.add(c[i]));
-if(c.every(x=>x==='g')){over=true;const n=h.length;setTimeout(()=>{busy=false;let m=`Lock cracked in ${n} ${n>1?'tries':'try'}! Reward: `;
-if(n<=2){const gg=rw()*2;gain(gg);soul(2);m+=`${gg} gold, 2 soul stones and ${prize(pk(['potion','note']))}.`}else if(n<=3){const gg=rw()*2;gain(gg);soul(1);m+=`${gg} gold and 1 soul stone.`}else if(n<=MX-1){const gg=rw();gain(gg);m+=`${gg} gold and ${prize(pk(['potion','note']))}.`}else{const gg=rw();gain(gg);m+=`${gg} gold.`}fin2(m)},700);return}
-if(h.length>=MX){over=true;setTimeout(()=>{busy=false;const dm=5+G.floor*2;hurt(dm);fin2(`Out of tries. The lock shocks you for ${dm} HP. The code was ${sec.join(' ')}.`)},900);return}
+if(c.every(x=>x==='g')){over=true;clearInterval(ti);const n=h.length;setTimeout(()=>{busy=false;let m=`Lock cracked in ${n} ${n>1?'tries':'try'}! Reward: `;
+if(n<=2){const gg=rw()*2;gain(gg);soul(2);m+=`${gg} gold, 2 soul stones and ${prize(pk(['potion','note']))}.`}else if(n<=3){const gg=rw()*2;gain(gg);soul(1);m+=`${gg} gold and 1 soul stone.`}else if(n<=5){const gg=rw();gain(gg);m+=`${gg} gold and ${prize(pk(['potion','note']))}.`}else{const gg=rw();gain(gg);m+=`${gg} gold.`}fin2(m)},700);return}
+left=Math.max(0,left-5);hurt(2);redFlash();tick(0);if(G.dead||over)return;
 setTimeout(()=>{busy=false;g=g.map((r,i)=>c[i]==='g'?r:null);lock=c.map(x=>x==='g'?1:0);draw()},1100)};}
+const tick=d=>{if(over)return;left=Math.max(0,left-d);const e=$('#mlt');if(e){e.textContent=mmss(left);e.style.color=left<=15?'var(--blood)':''}if(left<=0){over=true;clearInterval(ti);busy=false;fin2(`Time is up. The lock seals shut. The code was ${sec.join(' ')}.`)}};
+const ti=setInterval(()=>{if(!$('#stage .mlslots')&&!over){clearInterval(ti);return}tick(1)},1000);
 draw()}};
 
 // ---------- COMBAT ----------
@@ -858,6 +860,7 @@ if(rm||!mi||!mi.animate){done();return}
 mi.animate([{transform:'none'},{transform:'translateY(-14px) scale(.94) rotate(-2deg)',offset:.35},{transform:'translateY(70px) scale(1.28)',offset:.62},{transform:'translateY(40px) scale(1.15)',offset:.72},{transform:'none'}],{duration:700,easing:'ease-in-out'});
 setTimeout(()=>{if(dm>0)hurtFx();const sc=$('main');if(sc&&dm>0)sc.animate([{transform:'none'},{transform:'translate(-6px,3px)'},{transform:'translate(5px,-2px)'},{transform:'none'}],{duration:260})},410);
 setTimeout(done,450)}
+function redFlash(){const e=document.createElement('div');e.className='hurtfx';document.body.appendChild(e);e.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:500,easing:'ease-out'}).finished.then(()=>e.remove())}
 function hurtFx(){const e=document.createElement('div');e.className='hurtfx';document.body.appendChild(e);e.animate([{opacity:0},{opacity:1,offset:.25},{opacity:0}],{duration:700,easing:'ease-out'}).finished.then(()=>e.remove())}
 function endTurn(){if(G.phase!=='combat')return;if(G.en.stun){G.en.stun=0;log(`${G.en.n} is stunned and cannot attack.`);G.blk=0;G.sel=[];G.su=false;draw5();rc();return}
 let d=Math.max(0,G.en.dmg-G.blk);if(hasA('tablet')&&!G.tabUsed&&d>0){G.tabUsed=1;const o=d;d=Math.ceil(d/2);log(`The runed tablet halves the first attack: ${o} → ${d}.`)}else if(d>0)G.tabUsed=1;const w=Math.min(G.ward||0,d);d-=w;G.ward=(G.ward||0)-w;if(w)log('Ward blocks '+w+'.');log(`${G.en.n} attacks for ${d}.`);G.blk=0;G.sel=[];G.su=false;draw5();hurt(d);if(G.hp)rc()}
