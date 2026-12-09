@@ -256,6 +256,14 @@ body.shopping main{visibility:hidden}
 .bank{text-align:center}@keyframes slowglow{0%,100%{opacity:.35}50%{opacity:1}}.bankbtn img{animation:none}
 .bsl{margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.06);text-align:left}.bsl input[type=range]{width:100%;height:32px;accent-color:#8a6a1a}.bsl output{font-weight:700}.bankimg{width:110px;display:block;margin:0 auto}.bank .row button{min-width:70px}
 .potic{height:44px;width:auto;vertical-align:middle}
+.ltimer{text-align:center;font-size:18px}
+.mlslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:380px;margin:10px auto}
+.mlslot{aspect-ratio:70/100;border:2px dashed rgba(217,170,85,.55);border-radius:8px;background:rgba(0,0,0,.25);display:grid;place-items:center;transition:box-shadow .25s,border-color .25s}
+.mlslot .card{width:100%;height:100%;cursor:grab;touch-action:none}.mlslot.hov{border-color:#f3e2bd;background:rgba(255,240,200,.12)}
+.mlslot.g{border:2px solid #39d98a;box-shadow:0 0 14px 3px rgba(57,217,138,.7)}.mlslot.y{border:2px solid #f2c94c;box-shadow:0 0 14px 3px rgba(242,201,76,.7)}.mlslot.n{border:2px solid #6b5b4b;opacity:.75}
+.mlpool{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:420px;margin:8px auto}.mlpool .card{width:100%;height:auto;aspect-ratio:70/100;cursor:grab;touch-action:none}.mlgap{aspect-ratio:70/100}
+.mlhist{display:flex;flex-direction:column;gap:4px;align-items:center;margin-top:8px;font-size:14px}.mlhist div{display:flex;gap:4px;align-items:center}
+.mh{min-width:28px;padding:2px 4px;text-align:center;border-radius:5px;font-weight:700;background:#3a2c20;color:#f3e2bd}.mh.g{background:#1f8a57}.mh.y{background:#b38a12}
 i.speck{position:fixed;z-index:22;pointer-events:none;border-radius:1px;box-shadow:0 0 4px rgba(255,90,100,.7);image-rendering:pixelated}
 .shfx{position:fixed;z-index:19;width:auto;pointer-events:none;filter:drop-shadow(0 0 18px rgba(170,200,255,.7))}
 @keyframes spark{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -626,11 +634,13 @@ mimic(){const m=R(4),it=Array.from({length:4},(_,i)=>i===m?{t:'m'}:(r=>r<.4?{t:'
 st('Mimic trap','<p>Four chests. One of them bites. Pick one.</p><div class="row c">'+it.map((_,i)=>card(null,'',`data-i="${i}"`)).join('')+'</div>');
 document.querySelectorAll('#stage [data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,x=it[i];document.querySelectorAll('#stage [data-i]').forEach((c,j)=>{const y=it[j];c.className='card art '+(j===i?'sel':'');c.innerHTML=`<b>${y.t==='m'?'Mimic':y.t==='h'?'Heal '+y.v:y.t==='s'?y.v+' soul':y.v+' gold'}</b>${y.t==='m'?`<img src="${MIMIC}" alt="">`:''}<span>${y.t==='m'?'':y.t==='h'?`<img class="potic" src="${POTIMG.healing}" alt="Healing potion">`:y.t==='s'?SI():'🪙'}</span>`;c.removeAttribute('data-i')});
 if(x.t==='m'){$('#stage').insertAdjacentHTML('beforeend',`<img class="mimicbig" src="${MIMIC}" alt="A mimic lunges at you">`);const d=5+G.floor*2;hurt(d);fin2(`The mimic bites for ${d}.`)}else if(x.t==='h'){heal(x.v);fin2('A healing draught.')}else if(x.t==='s'){soul(x.v);fin2('Glowing soul stones.')}else{gain(x.v+gb());fin2('A pile of coins.')}})},
-lock(){const N=5+(G.floor>3)+(G.floor>6),cs=deck().slice(0,N),idx=sh([...Array(N).keys()]).slice(0,2+R(2)+(G.floor>4)+(G.floor>8)),t=idx.reduce((a,i)=>a+P(cs[i].r),0),s=new Set,rd=g=>{const sum=[...s].reduce((a,i)=>a+P(cs[i].r),0);$('#ls').textContent=sum};
-st('Runed lock box',`<p>Select cards whose values add up to <b>${t}</b>. A=1, J=11, Q=12, K=13.</p><div class="row c">${cs.map((c,i)=>card(c,'',`data-i="${i}"`)).join('')}</div><p>Sum: <b id="ls">0</b></p><div class="row"><button id="lo" class="pri">Open lock</button><button id="lg" class="bad">Give up (lose reward)</button></div>`);
-document.querySelectorAll('#stage [data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;s.has(i)?s.delete(i):s.add(i);e.classList.toggle('sel');rd()});
-$('#lo').onclick=()=>{if(+$('#ls').textContent===t)win('The runes fade. ');else{log('The runes flare. Wrong sum.');$('#ls').style.color='var(--blood)'}};
-$('#lg').onclick=()=>fin2('You walk away from the box.')},
+lock(){const N=5+(G.floor>3)+(G.floor>6),cs=deck().slice(0,N),idx=sh([...Array(N).keys()]).slice(0,2+R(2)+(G.floor>4)+(G.floor>8)),t=idx.reduce((a,i)=>a+P(cs[i].r),0),s=new Set,T=Math.round(60-(G.floor-1)*30/9);let left=T,done=false;
+st('Runed lock box',`<p>Select cards whose values add up to <b>${t}</b>. A=1, J=11, Q=12, K=13. Do the sum in your head.</p><p class="ltimer">Time left: <b id="lt">${mmss(left)}</b></p><div class="row c">${cs.map((c,i)=>card(c,'',`data-i="${i}"`)).join('')}</div><p id="lmsg" class="shmsg"></p><div class="row"><button id="lo" class="pri">Open lock</button><button id="lg" class="bad">Give up (lose reward)</button></div>`);
+const end=()=>{done=true;clearInterval(ti)};
+document.querySelectorAll('#stage [data-i]').forEach(e=>e.onclick=()=>{if(done)return;const i=+e.dataset.i;s.has(i)?s.delete(i):s.add(i);e.classList.toggle('sel');$('#lmsg').textContent=''});
+$('#lo').onclick=()=>{if(done)return;const sum=[...s].reduce((a,i)=>a+P(cs[i].r),0);if(sum===t){end();win('The runes fade. ')}else{log('The runes flare. Wrong sum.');$('#lmsg').textContent='The runes flare red. That is not the right sum.'}};
+$('#lg').onclick=()=>{end();fin2('You walk away from the box.')};
+const ti=setInterval(()=>{if(done||!$('#lt')){clearInterval(ti);return}left--;$('#lt').textContent=mmss(left);if(left<=10)$('#lt').style.color='var(--blood)';if(left<=0){end();const dm=3+G.floor;hurt(dm);fin2(`Time is up. The runes burn you for ${dm} HP. One answer: ${idx.map(i=>cs[i].r+cs[i].s).join(' + ')}.`)}},1000)},
 hilo(){const [a,b]=deck();st('Higher or lower',`<p>Will the next card be higher or lower? Aces are high.</p><div class="row c">${card(a)}${card(null,'','id="nb"')}</div><div class="row c"><button data-g="1">Higher</button><button data-g="-1">Lower</button></div>`);
 document.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{$('#nb').outerHTML=card(b);const d=Math.sign(V(b.r)-V(a.r));if(!d)fin2('A tie. Nothing gained, nothing lost.');else if(d===+e.dataset.g)win('Correct. ');else{hurt(3+G.floor);fin2('Wrong guess.')}})},
 rb(){const c=deck()[0];st('Red or black',`<p>Predict the colour of the hidden card.</p><div class="row c">${card(null,'','id="nb"')}</div><div class="row c"><button data-g="r">Red</button><button data-g="b">Black</button></div>`);
@@ -713,16 +723,33 @@ $('#rq').onclick=()=>{done=true;fin2(n?`You walk away with ${n} soul stone${n>1?
 suit(){const dk=deck(),hist=[];let right=0;const gold=()=>3+G.floor+gb(),dmg=2+Math.floor(G.floor/2);
 const draw=()=>{const t=hist.length;st('Suit survival',`<p>Five rounds. Guess the suit of the next card. A right guess pays ${gold()} gold; a wrong one costs ${dmg} HP.${t<5?` Round <b>${t+1}</b> of 5.`:''}</p><div class="row c">${hist.map(h=>card(h.c,h.ok?'ok':'no')).join('')}${t<5?card(null):''}</div>${t<5?`<div class="row c">${SU.map(s=>`<button data-su="${s}" class="sub${s==='♥'||s==='♦'?' red':''}">${s}</button>`).join('')}</div>`:''}`);
 document.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>{const c=dk.pop(),ok=c.s===b.dataset.su;hist.push({c,ok});if(ok){right++;gain(gold())}else hurt(dmg);if(G.dead)return;draw();if(hist.length>=5){heal(G.max);fin2(`You guessed ${right} of 5 and survived. You are healed to full.`)}})};draw()},
-master(){const MX=G.floor>8?4:G.floor>4?5:6,pool=['7','8','9','10','J','Q','K','A'],sec=sh(pool).slice(0,5);let g=[],h=[];
-const draw=()=>{const last=h.length>=6||(h.length&&h[h.length-1].c.every(x=>x==='g'));
-st('The Master Lock',`<p>Crack the five-card code in ${MX} tries. Each rank is used once. 🟢 right rank and place · 🟡 right rank, wrong place · ⚫ not in the code.</p>
-${h.map(x=>`<div class="row">${x.g.map(r=>card({r,s:'♠'},'','style="width:44px;height:62px;font-size:14px"')).join('')}<span class="dots">${x.c.map(k=>k==='g'?'🟢':k==='y'?'🟡':'⚫').join('')}</span></div>`).join('')}
-<div class="row">${[0,1,2,3,4].map(i=>g[i]?card({r:g[i],s:'♠'},'sel',`data-s="${i}"`):card(null,'',`data-s="${i}"`)).join('')}</div>
-<div class="row">${pool.map(r=>`<button data-p="${r}" ${g.includes(r)?'disabled':''}>${r}</button>`).join('')}<button id="ml" class="pri" ${g.length<5?'disabled':''}>Try (${h.length+1}/${MX})</button></div>`);
-document.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{if(g.length<5){g.push(e.dataset.p);draw()}});
-document.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{g.splice(+e.dataset.s,1);draw()});
-$('#ml').onclick=()=>{const c=g.map((r,i)=>r===sec[i]?'g':sec.includes(r)?'y':'n');h.push({g:[...g],c});g=[];if(c.every(x=>x==='g')){draw();win('Lock cracked! ');$('#ml').disabled=true;return}
-if(h.length>=MX){draw();hurt(5+G.floor*2);fin2('The lock shocks you. The code was '+sec.join(' ')+'.');return}draw()}};draw()}};
+master(){const MX=G.floor>8?4:G.floor>4?5:6,pool=['7','8','9','10','J','Q','K','A'],sec=sh(pool).slice(0,5);let g=[null,null,null,null,null],lock=[0,0,0,0,0],h=[],busy=false,over=false;
+const cd=(r,cls='',at='')=>card({r,s:'♠'},cls,at);
+const draw=()=>{st('The Master Lock',`<p>Drag cards into the five slots to guess the code. Each rank is used once. A green glow means right card, right place; yellow means right card, wrong place. Fewer tries earn better rewards. Over ${MX} tries and the lock shocks you.</p>
+<div class="mlslots">${g.map((r,i)=>`<div class="mlslot${lock[i]?' g':''}" data-slot="${i}">${r?cd(r,'',`data-from="${i}"`):''}</div>`).join('')}</div>
+<div class="mlpool">${pool.map(r=>g.includes(r)?`<div class="mlgap"></div>`:cd(r,'',`data-r="${r}"`)).join('')}</div>
+<div class="row c"><button id="ml" class="pri" ${g.includes(null)?'disabled':''}>Try (${h.length+1}/${MX})</button><button id="mlg" class="bad">Give up</button></div>
+${h.length?`<div class="mlhist">${h.map((x,k)=>`<div><small>${k+1}.</small>${x.g.map((r,i)=>`<span class="mh ${x.c[i]}">${r}</span>`).join('')}</div>`).join('')}</div>`:''}`);bind()};
+const place=(r,to,from)=>{if(over||busy||lock[to])return;if(from!=null){if(lock[from])return;const t=g[to];g[to]=r;g[from]=t}else{if(g[to]&&!lock[to]){}g[to]=r}draw()};
+const firstFree=()=>g.findIndex((x,i)=>!x&&!lock[i]);
+function bind(){const st0=$('#stage');
+st0.querySelectorAll('[data-r],[data-from]').forEach(el=>{let sx,sy,ghost=null,moved=false;
+el.addEventListener('pointerdown',e=>{if(over||busy)return;const fr=el.dataset.from;if(fr!=null&&lock[+fr])return;sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(e.pointerId);
+const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)<8)return;if(!moved){moved=true;const r=el.getBoundingClientRect();ghost=el.cloneNode(true);Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:50,pointerEvents:'none',margin:0,opacity:.92,transform:'scale(1.08)'});document.body.appendChild(ghost);el.style.opacity=.3;ghost._x=r.left;ghost._y=r.top}
+ghost.style.left=ghost._x+dx+'px';ghost.style.top=ghost._y+dy+'px';st0.querySelectorAll('.mlslot').forEach(s=>s.classList.remove('hov'));const t=document.elementFromPoint(ev.clientX,ev.clientY);const sl=t&&t.closest('.mlslot');if(sl&&!lock[+sl.dataset.slot])sl.classList.add('hov')};
+const up=ev=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(ghost)ghost.remove();el.style.opacity='';
+const r=el.dataset.r||g[+el.dataset.from],from=el.dataset.from!=null?+el.dataset.from:null;
+if(!moved){if(from!=null){g[from]=null;draw()}else{const f=firstFree();if(f>=0)place(r,f,null)}return}
+const t=document.elementFromPoint(ev.clientX,ev.clientY),sl=t&&t.closest('.mlslot');if(sl)place(r,+sl.dataset.slot,from);else if(from!=null&&t&&t.closest('.mlpool')){g[from]=null;draw()}else draw()};
+el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})});
+$('#mlg').onclick=()=>{if(over)return;over=true;fin2('You step away from the lock. The code was '+sec.join(' ')+'.')};
+$('#ml').onclick=()=>{if(over||busy||g.includes(null))return;const c=g.map((r,i)=>r===sec[i]?'g':sec.includes(r)?'y':'n');h.push({g:[...g],c});busy=true;
+st0.querySelectorAll('.mlslot').forEach((s,i)=>s.classList.add(c[i]));
+if(c.every(x=>x==='g')){over=true;const n=h.length;setTimeout(()=>{busy=false;let m=`Lock cracked in ${n} ${n>1?'tries':'try'}! Reward: `;
+if(n<=2){const gg=rw()*2;gain(gg);soul(2);m+=`${gg} gold, 2 soul stones and ${prize(pk(['potion','note']))}.`}else if(n<=3){const gg=rw()*2;gain(gg);soul(1);m+=`${gg} gold and 1 soul stone.`}else if(n<=MX-1){const gg=rw();gain(gg);m+=`${gg} gold and ${prize(pk(['potion','note']))}.`}else{const gg=rw();gain(gg);m+=`${gg} gold.`}fin2(m)},700);return}
+if(h.length>=MX){over=true;setTimeout(()=>{busy=false;const dm=5+G.floor*2;hurt(dm);fin2(`Out of tries. The lock shocks you for ${dm} HP. The code was ${sec.join(' ')}.`)},900);return}
+setTimeout(()=>{busy=false;g=g.map((r,i)=>c[i]==='g'?r:null);lock=c.map(x=>x==='g'?1:0);draw()},1100)};}
+draw()}};
 
 // ---------- COMBAT ----------
 const EN=[['Cave rat','🐀','A hungry thing from the cracks.',18,5],['Goblin raider','👺','Attacks without warning.',24,6],['Animated armor','🛡️','An abandoned suit of armor.',30,7],['Mire witch','🧙','Draws power from the swamp.',36,8],['Crypt hound','🐺','Guards the old crypt.',42,9]];
